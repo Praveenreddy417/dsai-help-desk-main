@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import {
-  Box, 
-  Typography, 
-  TextField, 
-  Button, 
-  Card, 
-  CardContent, 
-  Grid, 
-  Chip, 
-  InputAdornment, 
-  Snackbar, 
+  Box,
+  Typography,
+  TextField,
+  Button,
+  Card,
+  CardContent,
+  Grid,
+  Chip,
+  InputAdornment,
+  Snackbar,
   Alert,
   Stack,
   Divider,
@@ -19,6 +19,7 @@ import {
   CircularProgress,
   Link,
 } from '@mui/material';
+import { useDispatch, useSelector } from "react-redux";
 import SearchIcon from '@mui/icons-material/Search';
 import LockResetIcon from '@mui/icons-material/LockReset';
 import VpnKeyIcon from '@mui/icons-material/VpnKey';
@@ -34,6 +35,7 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import AIChatPanel from './AIChatPanel';
 import { searchArticles } from '../data/mockKB';
 import { getExternalResults } from '../data/mockSearchResults';
+import { chatAi } from '../redux/services/chatService';
 
 const SelfServicePortal = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -43,16 +45,17 @@ const SelfServicePortal = () => {
   const [chatOpen, setChatOpen] = useState(true); // Always open by default
   const [ticketCreated, setTicketCreated] = useState(null);
   const [initialChatMessage, setInitialChatMessage] = useState(null);
+  console.log(initialChatMessage, "initialChatMessage")
 
   // Handle search
   const handleSearch = (query = null) => {
     const searchTerm = query || searchQuery;
     if (!searchTerm.trim()) return;
-    
+
     setIsSearching(true);
     setSearchResults(null);
     setSelectedSuggestion(null); // Clear selected suggestion when manually searching
-    
+
     // Simulate AI search delay
     setTimeout(() => {
       const kbResults = searchArticles(searchTerm);
@@ -65,7 +68,7 @@ const SelfServicePortal = () => {
       setIsSearching(false);
     }, 800);
   };
-  
+
   // Handle suggestion click
   const handleSuggestionClick = (suggestion) => {
     setSelectedSuggestion(suggestion); // Track which suggestion was clicked
@@ -82,7 +85,7 @@ const SelfServicePortal = () => {
       training: ['Training Schedule', 'Certification Paths', 'Course Materials'],
       error: ['Common Errors', 'Error Code Reference', 'Troubleshooting Guide'],
     };
-    
+
     for (const [key, values] of Object.entries(suggestions)) {
       if (searchQuery.toLowerCase().includes(key)) return values;
     }
@@ -90,7 +93,7 @@ const SelfServicePortal = () => {
   };
 
   const suggestions = getAISuggestions();
-  
+
   const getSourceIcon = (source) => {
     switch (source) {
       case 'Jira':
@@ -103,7 +106,7 @@ const SelfServicePortal = () => {
         return <ArticleIcon sx={{ fontSize: 16 }} />;
     }
   };
-  
+
   const getSourceColor = (source) => {
     switch (source) {
       case 'Jira':
@@ -116,33 +119,48 @@ const SelfServicePortal = () => {
         return '#999999';
     }
   };
+  const dispatch = useDispatch();
+  const { auth } = useSelector((state) => state.chat);
+  console.log(auth, "auth");
+  const handleLogin = () => {
+    const formData = {
+      "sessionId": "uuid-123",
+      "message": "I keep getting redirected to the login page even after logging in.",
+      "userRole": "admin",
+      "context": {
+        "module": "lab-7",
+        "channel": "self-service-portal"
+      }
+    }
 
+    dispatch(chatAi(formData));
+  };
   const quickActions = [
-    { 
-      icon: LockResetIcon, 
-      title: 'Password Reset', 
-      desc: 'Reset PCTE credentials', 
+    {
+      icon: LockResetIcon,
+      title: 'Password Reset',
+      desc: 'Reset PCTE credentials',
       time: '~2 min',
       chatMessage: 'I forgot my password',
     },
-    { 
-      icon: VpnKeyIcon, 
-      title: 'Lab Access', 
-      desc: 'Request environment access', 
+    {
+      icon: VpnKeyIcon,
+      title: 'Lab Access',
+      desc: 'Request environment access',
       time: '~5 min',
       chatMessage: 'I can\'t access the lab',
     },
-    { 
-      icon: SchoolIcon, 
-      title: 'Training Portal', 
-      desc: 'Access course materials', 
+    {
+      icon: SchoolIcon,
+      title: 'Training Portal',
+      desc: 'Access course materials',
       time: 'Instant',
       chatMessage: 'I need help accessing training materials',
     },
-    { 
-      icon: BugReportIcon, 
-      title: 'Report Issue', 
-      desc: 'Submit support ticket', 
+    {
+      icon: BugReportIcon,
+      title: 'Report Issue',
+      desc: 'Submit support ticket',
       time: '~1 min',
       chatMessage: 'I want to report an issue',
     },
@@ -302,7 +320,7 @@ const SelfServicePortal = () => {
               <CircularProgress size={20} sx={{ color: '#D4AF37' }} />
             </Box>
           )}
-              {searchResults && !isSearching && (
+          {searchResults && !isSearching && (
             <Box sx={{ mt: 3 }}>
               <Stack direction="row" alignItems="center" justifyContent="space-between" mb={2}>
                 <Typography variant="body2" sx={{ color: '#999999' }}>
@@ -313,7 +331,7 @@ const SelfServicePortal = () => {
                   onClick={() => {
                     // Use selected suggestion if available, otherwise use search query
                     const chatMessage = selectedSuggestion || searchResults.query;
-                    setInitialChatMessage(chatMessage);
+                    handleLogin(chatMessage);
                     setChatOpen(true);
                   }}
                   sx={{
@@ -330,7 +348,7 @@ const SelfServicePortal = () => {
                   Chat about this
                 </Button>
               </Stack>
-              
+
               {/* Knowledge Base Results */}
               {searchResults.kb.length > 0 && (
                 <Box sx={{ mb: 3 }}>
@@ -415,7 +433,7 @@ const SelfServicePortal = () => {
                   </Grid>
                 </Box>
               )}
-              
+
               {/* External System Results */}
               {searchResults.external.length > 0 && (
                 <Box>
@@ -513,7 +531,7 @@ const SelfServicePortal = () => {
                   </Grid>
                 </Box>
               )}
-              
+
               {searchResults.kb.length === 0 && searchResults.external.length === 0 && (
                 <Box sx={{ textAlign: 'center', py: 4 }}>
                   <Typography variant="body1" sx={{ color: '#999999', mb: 2 }}>
@@ -551,13 +569,14 @@ const SelfServicePortal = () => {
         <Grid container spacing={3}>
           {quickActions.map((action, idx) => {
             const Icon = action.icon;
+            console.log(action.chatMessage, "dfghjkl")
             return (
               <Grid item xs={12} sm={6} md={3} key={idx}>
                 <Card
                   elevation={0}
                   onClick={() => {
                     // Open chat with action-specific query
-                    setInitialChatMessage(action.chatMessage || action.title);
+                    handleLogin(action.chatMessage || action.title);
                     setChatOpen(true);
                   }}
                   sx={{

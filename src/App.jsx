@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from '@mui/material/styles';
+import { Provider } from "react-redux";
 import CssBaseline from '@mui/material/CssBaseline';
 import pcteTheme from './theme/pcteTheme';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -18,6 +19,7 @@ import SystemIntegrationStatus from './components/SystemIntegrationStatus';
 import ModelVersioning from './components/ModelVersioning';
 import SecurityComplianceDashboard from './components/SecurityComplianceDashboard';
 import DemoScriptNavigator from './components/DemoScriptNavigator';
+import store from '../store';
 
 // Role-based access control configuration
 const rolePermissions = {
@@ -42,13 +44,13 @@ const rolePermissions = {
 // Check if user has access to a route
 const hasRouteAccess = (userRole, routePath) => {
   if (!userRole) return false;
-  
+
   const permissions = rolePermissions[userRole];
   if (!permissions) return false;
-  
+
   // Administrator has access to all routes
   if (permissions.allowedRoutes.includes('*')) return true;
-  
+
   // Check if route is in allowed routes
   return permissions.allowedRoutes.includes(routePath);
 };
@@ -256,12 +258,14 @@ function AppRoutes() {
 function App() {
   return (
     <ThemeProvider theme={pcteTheme}>
-      <CssBaseline />
-      <Router>
-        <AuthProvider>
-          <AppRoutes />
-        </AuthProvider>
-      </Router>
+      <Provider store={store}>
+        <CssBaseline />
+        <Router>
+          <AuthProvider>
+            <AppRoutes />
+          </AuthProvider>
+        </Router>
+      </Provider>
     </ThemeProvider>
   );
 }
